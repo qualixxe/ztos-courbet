@@ -37,12 +37,12 @@ Tested on the exact model **M2101K9AG** (4G). Other Mi 11 Lite variants have dif
 
 ## Download
 
-All files are in the [latest release](../../releases/latest), except the root filesystem archive, which is larger than GitHub's 2 GB per-asset limit:
+All files are in the [latest release](https://github.com/qualixxe/ztos-courbet/releases/latest):
 
 | Asset | Size | What it is |
 |---|---|---|
 | `boot.img` | ~26 MB | Kernel + initramfs. Mounts the root filesystem by label and starts ztOS. |
-| `ztOS-courbet-0.2.3-beta1.3.tar.xz` | ~2.5 GB | Complete package: rootfs image, `boot.img`, README, checksums, kernel config and patch. **Google Drive:** link will be added here. |
+| `ztOS-courbet-0.2.3-beta1.3.tar.xz` | under 2 GB | Complete package: rootfs image, `boot.img`, README, checksums, kernel config and patch. |
 | `SHA256SUMS` | small | Checksums for every release asset and for the root filesystem image. |
 | `config-6.17.0-courbet+` | 234 KB | Exact kernel config of the running build. |
 | `courbet-6.17.0-courbet+-source.patch` | 30 KB | Patch on top of the upstream kernel tree. |
@@ -120,6 +120,8 @@ fastboot reboot
 ```
 
 `fastboot flash userdata` writes the 8 GB image into the 64 GB `userdata` partition. This takes a few minutes; do not unplug the cable.
+
+> **If `fastboot` crashes** with `Fetching super ... unknown command` and `libc++abi: terminating ... std::bad_alloc`, you are using platform-tools 35.x. Its `flash` command tries to read the `super` partition, which the `courbet` bootloader does not support. Use platform-tools **34.0.5** instead: [Windows zip](https://dl.google.com/android/repository/platform-tools_r34.0.5-windows.zip). The `boot` partition flashes fine even on the broken version.
 
 ### 5. First boot
 
