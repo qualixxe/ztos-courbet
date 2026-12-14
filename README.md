@@ -37,30 +37,24 @@ Tested on the exact model **M2101K9AG** (4G). Other Mi 11 Lite variants have dif
 
 ## Download
 
-All files are in the [latest release](../../releases/latest):
+All files are in the [latest release](../../releases/latest), except the root filesystem archive, which is larger than GitHub's 2 GB per-asset limit:
 
 | Asset | Size | What it is |
 |---|---|---|
 | `boot.img` | ~26 MB | Kernel + initramfs. Mounts the root filesystem by label and starts ztOS. |
-| `ztos-courbet-root-0.2.3-beta1.3.img.zst.part-01` … `-03` | ~1 GB each | Compressed root filesystem, split for GitHub's 2 GB asset limit. |
-| `ztOS-courbet-0.2.3-beta1.3.tar.xz` | ~2.5 GB | Same files as one archive (external mirror, no joining needed). |
-| `SHA256SUMS` | small | Checksums for every asset and for the reassembled image. |
+| `ztOS-courbet-0.2.3-beta1.3.tar.xz` | ~2.5 GB | Complete package: rootfs image, `boot.img`, README, checksums, kernel config and patch. **Google Drive:** link will be added here. |
+| `SHA256SUMS` | small | Checksums for every release asset and for the root filesystem image. |
 | `config-6.17.0-courbet+` | 234 KB | Exact kernel config of the running build. |
 | `courbet-6.17.0-courbet+-source.patch` | 30 KB | Patch on top of the upstream kernel tree. |
 
-The root filesystem is available in two forms:
-
-- **Split archive** in the GitHub release: three `.part-*` files that must be joined (they are one file split into pieces, not independent images).
-- **Single `ztOS-courbet-0.2.3-beta1.3.tar.xz`**: the same files in one archive. It is over GitHub's 2 GB per-asset limit, so it is mirrored externally.
-
-Either way you end up with the same `rootfs.img` and `boot.img`.
+The root filesystem ships as one `tar.xz` archive; there is nothing to join or decompress separately.
 
 ## Requirements
 
 - Xiaomi Mi 11 Lite 4G **M2101K9AG** (`courbet`), unlocked bootloader.
 - A computer with `fastboot` and `adb` ([Android platform-tools](https://developer.android.com/tools/releases/platform-tools)), plus a USB data cable.
 - About 12 GB of free disk space on the computer (archive + 8 GiB image) and 8 GB of free space on the phone.
-- `zstd` only when using the split parts (Linux/macOS package `zstd`; on Windows use the [official zstd binary](https://github.com/facebook/zstd/releases) or `winget install Zstandard.Zstd`).
+- `xz`/`tar` to extract the archive (present on Linux and macOS; on Windows use 7-Zip or the official [XZ Utils](https://tukaani.org/xz/)).
 
 > **Warning.** Flashing replaces Android and erases everything in the phone's storage, including photos and app data. It does **not** touch the IMEI, modem calibration or the `persist` partition. You do this at your own risk; keep a backup of anything important.
 
@@ -68,10 +62,10 @@ Either way you end up with the same `rootfs.img` and `boot.img`.
 
 ### 1. Download and verify
 
-Download one of the two forms into one directory:
+Download the single archive into one directory:
 
-- from the release: `boot.img`, the three `*.part-*` files and `SHA256SUMS`;
-- or the single `ztOS-courbet-0.2.3-beta1.3.tar.xz` archive.
+- `ztOS-courbet-0.2.3-beta1.3.tar.xz` — everything needed, including `boot.img` and the root filesystem;
+- `SHA256SUMS` from the release (optional, for verification).
 
 Linux / macOS:
 
@@ -87,37 +81,22 @@ Get-FileHash .\* -Algorithm SHA256
 
 Compare the output with `SHA256SUMS` by hand.
 
-### 2. Get `rootfs.img`
-
-**If you downloaded the single `tar.xz`**, just extract it:
+### 2. Extract the archive
 
 ```bash
 tar -xJf ztOS-courbet-0.2.3-beta1.3.tar.xz
 ```
 
-That gives `ztos-courbet-root-0.2.3-beta1.3.img`. Rename it or use the name directly in the flash command below.
+That gives:
 
-**If you downloaded the split parts**, reassemble them.
+- `ztos-courbet-root-0.2.3-beta1.3.img` — the root filesystem;
+- `boot.img`;
+- `README.md`, `SHA256SUMS`, kernel config and patch.
 
-Linux / macOS / Git Bash:
-
-```bash
-cat ztos-courbet-root-0.2.3-beta1.3.img.zst.part-* > rootfs.img.zst
-zstd -d rootfs.img.zst -o rootfs.img
-```
-
-Windows `cmd`:
-
-```bat
-copy /b ztos-courbet-root-0.2.3-beta1.3.img.zst.part-01+ztos-courbet-root-0.2.3-beta1.3.img.zst.part-02+ztos-courbet-root-0.2.3-beta1.3.img.zst.part-03 rootfs.img.zst
-zstd -d rootfs.img.zst -o rootfs.img
-```
-
-Either way the image must be exactly **8,589,934,592 bytes** (8 GiB). Check it:
+The image must be exactly **8,589,934,592 bytes** (8 GiB). Check it:
 
 ```bash
-sha256sum rootfs.img                    # after reassembly
-sha256sum ztos-courbet-root-0.2.3-beta1.3.img   # after extracting the tar.xz
+sha256sum ztos-courbet-root-0.2.3-beta1.3.img
 ```
 
 ### 3. Back up the current boot image (optional but recommended)
@@ -136,7 +115,7 @@ Otherwise skip this; the boot image can be restored later by flashing a stock fa
 ```bash
 adb reboot bootloader
 fastboot flash boot boot.img
-fastboot flash userdata rootfs.img
+fastboot flash userdata ztos-courbet-root-0.2.3-beta1.3.img
 fastboot reboot
 ```
 
