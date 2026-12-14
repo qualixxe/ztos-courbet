@@ -43,18 +43,24 @@ All files are in the [latest release](../../releases/latest):
 |---|---|---|
 | `boot.img` | ~26 MB | Kernel + initramfs. Mounts the root filesystem by label and starts ztOS. |
 | `ztos-courbet-root-0.2.3-beta1.3.img.zst.part-01` … `-03` | ~1 GB each | Compressed root filesystem, split for GitHub's 2 GB asset limit. |
+| `ztOS-courbet-0.2.3-beta1.3.tar.xz` | ~2.5 GB | Same files as one archive (external mirror, no joining needed). |
 | `SHA256SUMS` | small | Checksums for every asset and for the reassembled image. |
 | `config-6.17.0-courbet+` | 234 KB | Exact kernel config of the running build. |
 | `courbet-6.17.0-courbet+-source.patch` | 30 KB | Patch on top of the upstream kernel tree. |
 
-You need **all three rootfs parts**; they are one file split into pieces, not independent images.
+The root filesystem is available in two forms:
+
+- **Split archive** in the GitHub release: three `.part-*` files that must be joined (they are one file split into pieces, not independent images).
+- **Single `ztOS-courbet-0.2.3-beta1.3.tar.xz`**: the same files in one archive. It is over GitHub's 2 GB per-asset limit, so it is mirrored externally.
+
+Either way you end up with the same `rootfs.img` and `boot.img`.
 
 ## Requirements
 
 - Xiaomi Mi 11 Lite 4G **M2101K9AG** (`courbet`), unlocked bootloader.
 - A computer with `fastboot` and `adb` ([Android platform-tools](https://developer.android.com/tools/releases/platform-tools)), plus a USB data cable.
-- About 4 GB of free disk space on the computer and 8 GB of free space on the phone.
-- `zstd` to decompress the image (Linux/macOS package `zstd`; on Windows use the [official zstd binary](https://github.com/facebook/zstd/releases) or `winget install Zstandard.Zstd`).
+- About 12 GB of free disk space on the computer (archive + 8 GiB image) and 8 GB of free space on the phone.
+- `zstd` only when using the split parts (Linux/macOS package `zstd`; on Windows use the [official zstd binary](https://github.com/facebook/zstd/releases) or `winget install Zstandard.Zstd`).
 
 > **Warning.** Flashing replaces Android and erases everything in the phone's storage, including photos and app data. It does **not** touch the IMEI, modem calibration or the `persist` partition. You do this at your own risk; keep a backup of anything important.
 
@@ -62,7 +68,10 @@ You need **all three rootfs parts**; they are one file split into pieces, not in
 
 ### 1. Download and verify
 
-Download `boot.img`, the three `*.part-*` files and `SHA256SUMS` into one directory.
+Download one of the two forms into one directory:
+
+- from the release: `boot.img`, the three `*.part-*` files and `SHA256SUMS`;
+- or the single `ztOS-courbet-0.2.3-beta1.3.tar.xz` archive.
 
 Linux / macOS:
 
@@ -78,7 +87,17 @@ Get-FileHash .\* -Algorithm SHA256
 
 Compare the output with `SHA256SUMS` by hand.
 
-### 2. Reassemble the root filesystem
+### 2. Get `rootfs.img`
+
+**If you downloaded the single `tar.xz`**, just extract it:
+
+```bash
+tar -xJf ztOS-courbet-0.2.3-beta1.3.tar.xz
+```
+
+That gives `ztos-courbet-root-0.2.3-beta1.3.img`. Rename it or use the name directly in the flash command below.
+
+**If you downloaded the split parts**, reassemble them.
 
 Linux / macOS / Git Bash:
 
@@ -94,10 +113,11 @@ copy /b ztos-courbet-root-0.2.3-beta1.3.img.zst.part-01+ztos-courbet-root-0.2.3-
 zstd -d rootfs.img.zst -o rootfs.img
 ```
 
-The result must be exactly **8,589,934,592 bytes** (8 GiB). Check it:
+Either way the image must be exactly **8,589,934,592 bytes** (8 GiB). Check it:
 
 ```bash
-sha256sum rootfs.img
+sha256sum rootfs.img                    # after reassembly
+sha256sum ztos-courbet-root-0.2.3-beta1.3.img   # after extracting the tar.xz
 ```
 
 ### 3. Back up the current boot image (optional but recommended)
