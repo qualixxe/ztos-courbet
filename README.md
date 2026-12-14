@@ -43,6 +43,7 @@ All files are in the [latest release](https://github.com/qualixxe/ztos-courbet/r
 |---|---|---|
 | `boot.img` | ~26 MB | Kernel + initramfs. Mounts the root filesystem by label and starts ztOS. |
 | `ztOS-courbet-0.2.3-beta1.3.tar.xz` | under 2 GB | Complete package: rootfs image, `boot.img`, README, checksums, kernel config and patch. |
+| `flash-ztos.bat` | small | Optional Windows flasher. Checks the image, uses platform-tools 34.0.5 and flashes `boot` + `userdata`. |
 | `SHA256SUMS` | small | Checksums for every release asset and for the root filesystem image. |
 | `config-6.17.0-courbet+` | 234 KB | Exact kernel config of the running build. |
 | `courbet-6.17.0-courbet+-source.patch` | 30 KB | Patch on top of the upstream kernel tree. |
@@ -122,6 +123,10 @@ fastboot reboot
 `fastboot flash userdata` writes the 8 GB image into the 64 GB `userdata` partition. This takes a few minutes; do not unplug the cable.
 
 > **If `fastboot` crashes** with `Fetching super ... unknown command` and `libc++abi: terminating ... std::bad_alloc`, you are using platform-tools 35.x. Its `flash` command tries to read the `super` partition, which the `courbet` bootloader does not support. Use platform-tools **34.0.5** instead: [Windows zip](https://dl.google.com/android/repository/platform-tools_r34.0.5-windows.zip). The `boot` partition flashes fine even on the broken version.
+
+### Windows flasher (optional)
+
+`flash-ztos.bat` from the release automates steps 1–4 on Windows. Put it into a folder together with the extracted `ztos-courbet-root-0.2.3-beta1.3.img` and `boot.img`, then run it and follow the prompts. It checks the image size, uses platform-tools 34.0.5 (downloading it automatically if the local `fastboot` is 35.x), flashes `boot` and `userdata`, and reboots.
 
 ### 5. First boot
 
